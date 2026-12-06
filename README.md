@@ -15,35 +15,44 @@ Sillage is an educational web service for people who know little about perfume. 
 
 **Tech stack** — React, Vite, FastAPI, MCP Python SDK, OpenAI API (`gpt-4o-mini`, `text-embedding-3-small`, optional), Blender, Open-Meteo, pytest.
 
+**Solo project.** Designed, built, tested and documented by one person (aa9800).
+
 **Quick start** (Python 3.10 or newer; the built UI is already in `dist/`)
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m uvicorn server:app --host 127.0.0.1 --port 8765
 ```
-Then open http://127.0.0.1:8765. On macOS and Linux, run `sh run.sh`.
+Then open http://127.0.0.1:8765. On macOS and Linux, run `sh run.sh`. No API key is needed: without one the app starts in demo mode.
+
+## Screenshots
+
+All captures below were taken from the running app at 1440x900 in demo mode (no OpenAI key), so the recommendations are the rule-based ones and the chat replies are the demo-mode replies. The weather and perfume lookups go through the same MCP tools as with a key.
+
+![Landing page with the animated shader background](docs/screens/01-hero.jpg)
+
+| | |
+| --- | --- |
+| ![Scroll story, heart notes chapter](docs/screens/02-story.jpg) | ![Atelier with a three-stage blend](docs/screens/03-atelier.jpg) |
+| Scroll story, heart notes chapter. The bottle is a Blender render. | Atelier: notes are picked per stage and the liquid layers and background change color. |
+| ![Chat calling the MCP weather tool](docs/screens/04-mcp-chat.jpg) | ![Chat calling the MCP perfume lookup](docs/screens/07-mcp-perfume.jpg) |
+| Chat calls the MCP weather tool (live Open-Meteo reading for Seoul) and swaps the notes. | "Like Tam Dao": the MCP perfume lookup fills the blend with that perfume's verified notes. |
+| ![Selection screen with three perfumes](docs/screens/05-curation.jpg) | ![Shareable result card](docs/screens/06-card.jpg) |
+| Selection for the Tam Dao blend: reference perfume first, overlapping notes and source links per card. | Result card with save as PNG, share and copy link. |
 
 _한국어 설명은 아래에 있습니다._
 
 
 향을 잘 몰라도 노트를 골라 섞거나, 장면을 말하거나, 사진을 올리면
-**병 속 액체와 배경의 색이 함께 바뀌고**, 실제로 노트가 겹치는 시판 향수를 근거와 함께 추천하는 교육용 웹 서비스입니다.
-
-![첫 화면](docs/screens/01-hero.jpg)
+**병 속 액체와 배경의 색이 함께 바뀌고**, 실제로 노트가 겹치는 시판 향수를 근거와 함께 추천하는 교육용 웹 서비스입니다. 기획, 구현, 테스트, 문서화를 혼자 한 1인 프로젝트예요. 화면 캡처는 위 *Screenshots*에 있어요(OpenAI 키 없이 체험 모드로 찍은 것).
 
 ## 3분 시연 순서
 
 1. **첫 화면에서 스크롤**: 노트란? → 탑·미들·베이스 → 계열 → 향료 → 농도 → 시향법. 배경색이 장을 따라 부드럽게 이어져요. 끝에서 *Find your scent*.
-2. **상담 화면**에서 노트를 누르면 병 속으로 쏙 들어가요. 오른쪽 아래 **말로 찾기**를 열고 예시 버튼 **"오늘 서울 날씨에 맞는 향"** → AI가 MCP 날씨 도구로 실제 기온을 확인하고 노트를 바꿔요. 대화 아래에 '오늘 날씨 확인 · 서울 ○°C'처럼 확인한 정보가 남아요.
-3. **"탐다오 같은 향으로 만들어 줘"** → 향수 DB에서 공식 노트를 찾아 같은 노트로 블렌드를 채우고, 우리 목록에 없는 노트는 가장 가까운 노트로 옮겨요(예: 유자 ≈ 자몽). 아래 추천 맨 앞에 그 향수가 *기준 향수*로 나와요. 아래 *AI 큐레이션*에 검증된 향수 3개와 겹치는 노트가 나와요.
+2. **상담 화면**에서 노트를 누르면 병 속으로 쏙 들어가요. 오른쪽 아래 **말로 찾기**를 열고 예시 버튼 **"오늘 서울 날씨에 맞는 향"** → AI가 MCP 날씨 도구로 실제 기온을 확인하고 노트를 바꿔요. 대화 아래에 '오늘 날씨 확인 · 서울 ○°C'처럼 확인한 정보가 남아요. 키가 없는 체험 모드에서도 같은 MCP 도구로 동작해요.
+3. **"탐다오 같은 향으로 만들어 줘"** → 향수 DB에서 공식 노트를 찾아 같은 노트로 블렌드를 채우고, 우리 목록에 없는 노트는 가장 가까운 노트로 옮겨요(예: 유자 ≈ 자몽). 아래 추천 맨 앞에 그 향수가 *기준 향수*로 나와요. 아래에 검증된 향수 3개와 겹치는 노트가 나와요(OpenAI 키가 있으면 *AI 큐레이션* 문구와 이유가, 체험 모드에서는 규칙 기반 추천이 나와요).
 4. **See your selection**(결과 보기) → 결과 화면이 커튼처럼 펼쳐지며 향수별 노트 피라미드·겹치는 노트·추천 이유가 카드로 나와요. 결과 화면에서도 **말로 바꾸기**로 블렌드를 고치면 추천이 바로 다시 나와요.
 5. 카드의 **♡**로 저장 → **✦ 결과 카드 만들기** → 공유하기·이미지 저장·링크 복사.
-
-| 상담 화면 | MCP 도구를 쓰는 대화 |
-| --- | --- |
-| ![상담 화면](docs/screens/03-atelier.jpg) | ![MCP 날씨 대화](docs/screens/04-mcp-chat.jpg) |
-| **AI 큐레이션 (RAG)** | **결과 카드** |
-| ![AI 큐레이션](docs/screens/05-curation.jpg) | ![결과 카드](docs/screens/06-card.jpg) |
 
 ## 주요 기능
 
