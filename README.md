@@ -11,7 +11,7 @@ Sillage is an educational web service for people who know little about perfume. 
 - Note blending: up to 3 notes per stage from 35 notes, mixed in OKLab color space inside a bottle rendered with Blender (Cycles).
 - AI curation (RAG): candidates come from a database of 55 perfumes whose notes were extracted from product pages and cross-checked against the source text; the LLM picks 3 only from those candidates, and overlapping notes are computed by code.
 - Chat to change notes: the LLM calls tools on an MCP server (`mcp_server.py`: `search_perfumes`, `find_perfume`, `describe_note`, `get_weather`), for example to pick a scent for today's weather via Open-Meteo.
-- Shareable result card and URL, and a no-key demo mode where blending, rule-based recommendations and MCP weather and perfume lookup still work.
+- Result card (share, save as PNG, copy link) and a shareable blend URL (it opens only on the same PC until the app is deployed), and a no-key demo mode where blending, rule-based recommendations and MCP weather and perfume lookup still work.
 
 **Tech stack** — React, Vite, FastAPI, MCP Python SDK, OpenAI API (`gpt-4o-mini`, `text-embedding-3-small`, optional), Blender, Open-Meteo, pytest.
 
