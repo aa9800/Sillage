@@ -2,6 +2,30 @@
 
 > 향이 지나간 자리에 남는 것 — *The trace a scent leaves*
 
+## English summary
+
+Sillage is an educational web service for people who know little about perfume. You choose notes, describe a scene, or upload a photo, and the bottle's liquid and the background change color together, while the service recommends commercial perfumes that share the same notes, with reasons.
+
+**Key features**
+- Scroll story that teaches notes, top/middle/base, families, ingredients, concentration and how to smell, with the background color flowing along.
+- Note blending: up to 3 notes per stage from 35 notes, mixed in OKLab color space inside a bottle rendered with Blender (Cycles).
+- AI curation (RAG): candidates come from a database of 55 perfumes whose notes were extracted from product pages and cross-checked against the source text; the LLM picks 3 only from those candidates, and overlapping notes are computed by code.
+- Chat to change notes: the LLM calls tools on an MCP server (`mcp_server.py`: `search_perfumes`, `find_perfume`, `describe_note`, `get_weather`), for example to pick a scent for today's weather via Open-Meteo.
+- Shareable result card and URL, and a no-key demo mode where blending, rule-based recommendations and MCP weather and perfume lookup still work.
+
+**Tech stack** — React, Vite, FastAPI, MCP Python SDK, OpenAI API (`gpt-4o-mini`, `text-embedding-3-small`, optional), Blender, Open-Meteo, pytest.
+
+**Quick start** (Python 3.10 or newer; the built UI is already in `dist/`)
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn server:app --host 127.0.0.1 --port 8765
+```
+Then open http://127.0.0.1:8765. On macOS and Linux, run `sh run.sh`.
+
+_한국어 설명은 아래에 있습니다._
+
+
 향을 잘 몰라도 노트를 골라 섞거나, 장면을 말하거나, 사진을 올리면
 **병 속 액체와 배경의 색이 함께 바뀌고**, 실제로 노트가 겹치는 시판 향수를 근거와 함께 추천하는 교육용 웹 서비스입니다.
 
