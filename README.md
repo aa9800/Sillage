@@ -23,11 +23,11 @@ All captures below were taken from the running app at **1440×900 in demo mode (
 | | |
 | :---: | :---: |
 | ![Scroll story, heart notes chapter](docs/screens/02-story.jpg) | ![Atelier with a three-stage blend](docs/screens/03-atelier.jpg) |
-| **Scroll story (heart notes).** Blender (Cycles) bottle render with scroll-driven color flow. | **Atelier.** Pick notes per stage; liquid layers and background blend in OKLab color space. |
+| **Scroll story (heart notes).** Blender (Cycles) bottle render with scroll-driven color flow. | **Atelier.** Pick notes per stage; stage colors are mixed in OKLab and applied to both the bottle liquid and the background. |
 | ![Chat calling the MCP weather tool](docs/screens/04-mcp-chat.jpg) | ![Chat calling the MCP perfume lookup](docs/screens/07-mcp-perfume.jpg) |
 | **MCP weather tool.** Live Open-Meteo reading for Seoul swaps notes automatically. | **MCP perfume lookup ("Like Tam Dao").** Fills the blend from retailer-page notes in the DB, with nearest-note and family fallbacks (cardamom for coriander seed, cypress for empty heart stage). |
 | ![Selection screen with three perfumes](docs/screens/05-curation.jpg) | ![Shareable result card](docs/screens/06-card.jpg) |
-| **Curation result.** Reference perfume first, followed by 3 perfumes with overlapping notes and source links. | **Result card.** Save as PNG, share, or copy a shareable blend URL. |
+| **Curation result.** Reference perfume first, followed by 2 matching perfumes (3 cards total) with overlapping notes and source links. | **Result card.** Save as PNG, share, or copy a shareable blend URL. |
 
 ---
 
@@ -37,9 +37,9 @@ All captures below were taken from the running app at **1440×900 in demo mode (
 
 - **Scroll story:** Teaches notes, top/middle/base structure, scent families, ingredients, concentration, and how to smell, with the bottle and background color flowing along.
 - **Note blending:** Pick up to 3 notes per stage from 35 notes; colors mix in OKLab space inside a bottle rendered with Blender (Cycles).
-- **AI curation (RAG):** Retrieves candidates from 55 perfumes whose notes were extracted from product pages and cross-checked against source text. The LLM selects 3 strictly from those candidates, while overlapping notes are computed in code.
-- **Chat with MCP tools:** The LLM calls tools on [`mcp_server.py`](mcp_server.py) (`search_perfumes`, `find_perfume`, `describe_note`, `get_weather`) to adjust notes—for example, picking a scent for today's weather via Open-Meteo.
-- **Result card & demo mode:** Export a PNG result card, share, or copy a blend URL (works only on the same PC until deployed). Runs without an API key in demo mode with blending, rule-based recommendations, and live MCP weather/perfume lookups.
+- **AI curation (RAG):** Retrieves candidates from 55 perfumes whose notes were extracted from product pages and cross-checked against source text. The LLM selects up to 3 strictly from those candidates (up to 2 when a reference perfume is pinned first), while overlapping notes are computed in code.
+- **Chat with MCP tools:** The LLM calls tools on [`mcp_server.py`](mcp_server.py) (`search_perfumes`, `find_perfume`, `describe_note`, `get_weather`) to adjust notes—for example, picking a scent for today's weather via Open-Meteo (if unreachable, it falls back to Seoul's monthly average and indicates that in the reply).
+- **Result card & demo mode:** Export a PNG result card, share, or copy a blend URL (works only on the same PC until deployed). Runs without an API key in demo mode with blending, rule-based recommendations, and MCP weather (with monthly-average fallback) and perfume lookups.
 
 ### Tech Stack
 
@@ -48,7 +48,7 @@ All captures below were taken from the running app at **1440×900 in demo mode (
 | Frontend | React, Vite, three.js (experimental 3D bottle), GSAP, Lenis, lottie-web, Meta Astryx |
 | Backend & AI | FastAPI, MCP Python SDK, OpenAI API (`gpt-4o-mini`, `text-embedding-3-small`, optional) |
 | 3D & Media | Blender (Cycles), OKLab color mixing, Open-Meteo |
-| Testing | pytest (32 tests, offline & no API key required) |
+| Testing | pytest (35 tests, offline & no API key required) |
 
 ### Quick Start
 
@@ -80,7 +80,7 @@ python -m venv .venv
 1. **첫 화면 스크롤:** 노트란? → 탑·미들·베이스 → 계열 → 향료 → 농도 → 시향법 순으로 배경색이 자연스럽게 이어집니다. 마지막에서 *Find your scent*를 누릅니다.
 2. **상담 화면 — 날씨 기반 추천:** 노트를 누르면 병 속으로 들어갑니다. 오른쪽 아래 **말로 찾기**에서 **"오늘 서울 날씨에 맞는 향"** 예시를 누르면 MCP 날씨 도구로 실제 기온을 확인하고 노트를 바꿉니다. 대화 아래에 `오늘 날씨 확인 · 서울 ○°C`처럼 확인한 정보가 남습니다(키가 있으면 AI가 도구를 호출하고, 체험 모드에서는 서버가 '날씨' 키워드를 보고 같은 도구를 직접 호출합니다).
 3. **향수 따라 만들기:** **"탐다오 같은 향으로 만들어 줘"**를 입력하면 향수 DB에서 출처 판매처 페이지 기준 노트를 찾아 블렌드를 채웁니다. 목록에 없는 노트는 가장 가까운 노트로 옮기고(예: 유자 ≈ 자몽, 고수 씨 ≈ 카다멈), 빈 단계는 같은 계열 노트로 채웁니다.
-4. **결과 보기 (*See your selection*):** 결과 화면이 커튼처럼 열리며 맨 앞에 *기준 향수*, 이어서 추천 향수 3개가 노트 피라미드·겹치는 노트와 함께 표시됩니다. OpenAI 키가 있으면 *AI 큐레이션*과 추천 이유가, 체험 모드에서는 규칙 기반 추천과 향수 설명이 나옵니다. 결과 화면에서도 **말로 바꾸기**로 즉시 재추천받을 수 있습니다.
+4. **결과 보기 (*See your selection*):** 결과 화면이 커튼처럼 열리며 맨 앞에 *기준 향수*, 이어서 추천 향수 2개(총 3개)가 노트 피라미드·겹치는 노트와 함께 표시됩니다. OpenAI 키가 있으면 *AI 큐레이션*과 추천 이유가, 체험 모드에서는 규칙 기반 추천과 향수 설명이 나옵니다. 결과 화면에서도 **말로 바꾸기**로 즉시 재추천받을 수 있습니다.
 5. **저장 및 공유:** 카드의 **♡**로 저장 → **✦ 결과 카드 만들기** → 공유하기·이미지 저장·링크 복사.
 
 ### 주요 기능
@@ -88,14 +88,14 @@ python -m venv .venv
 | 기능 | 설명 |
 | --- | --- |
 | 스크롤 스토리 | 노트란? → 탑·미들·베이스 → 향의 계열 → 향료 → 농도 → 시향법을 순서대로 안내합니다. 스크롤에 맞춰 글·병·배경 색이 이어집니다. |
-| 향수병 렌더 | 병 5종(보석형·리본 마개·기둥·사각·타원)을 Blender(Cycles)로 각도별 31장씩 렌더하고([`scripts/render_bottles.py`](scripts/render_bottles.py), [`scripts/pack_bottles.py`](scripts/pack_bottles.py)), 마우스·스크롤에 맞춰 프레임을 넘겨 회전합니다. 액체는 마스크 위에 선택한 탑·미들·베이스 색을 화면에서 칠합니다. 이전 사진 병은 `?flat=1`, 실험용 three.js 병은 `?3d=1`로 확인할 수 있습니다. |
+| 향수병 렌더 | 병 5종(보석형·리본 마개·기둥·사각·타원)을 Blender(Cycles)로 병 1종당 31개 각도에서 실제 빛 계산으로 유리·마개와 액체 마스크를 따로 렌더하고([`scripts/render_bottles.py`](scripts/render_bottles.py), [`scripts/pack_bottles.py`](scripts/pack_bottles.py)), 마우스·스크롤에 맞춰 프레임을 넘겨 회전합니다. 두꺼운 유리 바닥과 각진 면의 반사가 각도마다 달라지며, 액체는 마스크 위에 선택한 탑·미들·베이스 색을 화면에서 칠합니다. 이전 사진 병은 `?flat=1`, 실험용 three.js 병은 `?3d=1`로 확인할 수 있습니다. |
 | 노트 블렌딩 | 탑 13·미들 11·베이스 11, 총 35개 노트(실사 재료 사진)에서 단계마다 최대 3개를 고릅니다. 색은 OKLab 공간에서 섞여 병 속에 층을 이룹니다. |
-| AI 큐레이션 (RAG) | 실제 상품 페이지에서 검증한 향수 55종 DB에서 노트가 겹치는 후보를 찾고, LLM이 후보 안에서만 3개를 골라 이유를 작성합니다. 겹치는 노트는 코드가 계산합니다. |
+| AI 큐레이션 (RAG) | 실제 상품 페이지에서 검증한 향수 55종 DB에서 노트가 겹치는 후보를 찾고, LLM이 후보 안에서만 최대 3개(기준 향수가 있을 때는 최대 2개)를 골라 이유를 작성합니다. 겹치는 노트는 코드가 계산합니다. |
 | 대화로 노트 바꾸기 | "너무 달아요, 비 온 뒤 숲처럼"처럼 말하면 LLM이 현재 선택을 짚고 노트를 직접 바꾸며, 실제 변경은 `−/+` 표시로 보여 줍니다. "달지 않게" 같은 조건은 AI 큐레이션에도 반영돼 단 향수(바닐라·통카·꿀 등)를 제외합니다. |
 | MCP 도구 | 상담 LLM이 [`mcp_server.py`](mcp_server.py) 도구를 호출해 실제 정보를 확인합니다(Open-Meteo 날씨, 향수 DB 조회, 두 향수 비교, 노트 설명). 확인 내용은 대화 아래에 '오늘 날씨 확인', '향수 노트 확인'으로 표시되며(마우스 오버 시 MCP 도구 안내), 내부 DB 검색은 숨깁니다. 체험 모드에서도 날씨·향수 조회는 같은 MCP 도구로 동작합니다. |
 | 저장한 향수 | 추천 카드의 **♡**로 저장한 향수는 현재 브라우저에만 보관됩니다. 상담과 AI 큐레이션이 저장된 취향을 참고하며, '이 향처럼 블렌드'로 바로 적용할 수 있습니다. |
 | 결과 카드 | 현재 병 속 액체 층과 탑·미들·베이스, 시향 추천 향수를 카드로 생성합니다. 공유하기(모바일 공유 창), 이미지 저장(`sillage_탑-미들-베이스_날짜.png`, Chrome·Edge는 저장 위치 선택 창 제공), 링크 복사를 지원합니다. 카드는 브라우저에서 그리며 서버로 전송하지 않습니다. |
-| 공유 링크 | `?top=bergamot&heart=lavender,iris&base=vetiver&bottle=oval` 형태로 블렌드와 병을 URL에 담습니다. 링크를 열면 스토리를 건너뛰고 같은 상태를 바로 복원하며 서버에 저장하지 않습니다. 로컬 실행 중에는 같은 PC에서만 열리고, 배포 후 다른 사람과 공유할 수 있습니다. |
+| 공유 링크 | `?top=bergamot&heart=lavender,iris&base=vetiver&bottle=oval` 형태로 블렌드와 병을 URL에 담습니다. 링크를 열면 스토리를 건너뛰고 같은 병과 블렌드로 상담 화면을 열어 추천을 다시 계산하며, 서버에는 저장하지 않습니다(기준 향수와 대화에서 얻은 추천 조건은 링크에 포함되지 않아 원래 추천과 달라질 수 있습니다). 로컬 실행 중에는 같은 PC에서만 열리고, 배포 후 다른 사람과 공유할 수 있습니다. |
 | 사진으로 향 찾기 | 사진을 올리면 장면의 색·빛·계절을 읽어 노트를 고릅니다. 사진은 서버에 저장하지 않습니다. |
 | 효과음 | 실제 녹음한 유리잔·크리스털·물소리입니다. 기본값은 꺼짐이며 오른쪽 위 *Sound* 버튼으로 켭니다. |
 
@@ -129,7 +129,7 @@ python -m venv .venv
 키가 없어도 **체험 모드**로 화면, 노트 블렌딩, 규칙 기반 추천, MCP 날씨·향수 조회가 모두 동작합니다.  
 LLM 상담, AI 큐레이션, 사진 분석을 쓰려면 아래 중 하나를 선택합니다.
 
-- **화면에서 입력 (간편):** 상담 화면 오른쪽 위 **체험 모드** 또는 대화창 아래 **AI 키 넣기**에서 OpenAI 키(`sk-...`)를 입력합니다. 키는 현재 브라우저 탭에만 보관되고 탭을 닫으면 지워지며, 서버는 키를 저장하거나 기록하지 않고 OpenAI 호출에만 사용합니다.
+- **화면에서 입력 (간편):** 상담 화면 오른쪽 위 **체험 모드** 또는 대화창 아래 **AI 키 넣기**에서 OpenAI 키(`sk-...`)를 입력한 뒤 **저장**을 누릅니다. 키는 현재 브라우저 탭에만 보관되고 탭을 닫으면 지워지며, 서버는 키를 저장하거나 기록하지 않고 OpenAI 호출에만 사용합니다.
 - **`.env` 파일:** [`.env.example`](.env.example)을 `.env`로 복사해 `LLM_API_KEY`를 채운 뒤 서버를 재시작합니다.
   - `LLM_CHAT_URL`, `LLM_MODEL`, `LLM_API_KEY`가 모두 비어 있으면 체험 모드로 실행됩니다.
   - 일부만 채워져 있으면 상태가 `incomplete`가 되고 채팅 API는 `503`을 반환합니다.
@@ -153,7 +153,7 @@ LLM 상담, AI 큐레이션, 사진 분석을 쓰려면 아래 중 하나를 선
 [FastAPI server.py]
   ├─ /api/blend      규칙 점수로 즉시 추천
   ├─ /api/recommend  RAG: rag.py가 노트 겹침(단계 가중) + 계열 + 임베딩 유사도로 후보 8개 선정
-  │                  → gpt-4o-mini가 후보 id 안에서만 3개 선택 + 이유 작성 (JSON 스키마 enum 강제)
+  │                  → gpt-4o-mini가 후보 id 안에서만 최대 3개(기준 향수 고정 시 최대 2개) 선택 + 이유 작성 (JSON 스키마 enum 강제)
   └─ /api/chat       대화·사진 → gpt-4o-mini가 필요 시 MCP 도구 호출 (최대 3회)
                      → 노트 변경(changes)을 구조화 출력 → 서버가 적용
        │   MCP 클라이언트 (mcp 2.x, 동일 프로세스 내 연결)
@@ -225,7 +225,7 @@ dist/                빌드된 화면 (npm run build 결과)
 .\.venv\Scripts\python.exe -m pytest -q tests
 ```
 
-OpenAI 키와 인터넷 없이 **32개 테스트**가 실행됩니다.
+OpenAI 키와 인터넷 없이 **35개 테스트**가 실행됩니다.
 
 - MCP 클라이언트에서 도구 4종 실제 호출 (목록, 향수 조회, 검색, 노트 설명, 날씨)
 - **노트 환각 검증:** 55종 전체에 대해 `'○○ 같은 향'`으로 옮긴 노트가 검증된 노트 범위 안에만 있는지 확인
@@ -243,8 +243,8 @@ OpenAI 키와 인터넷 없이 **32개 테스트**가 실행됩니다.
 
 ### 역할 및 개발 방식
 
-- **1인 프로젝트 (`aa9800`):** 기획, 디자인, 프론트엔드·백엔드 구현, 데이터 검증, 테스트, 문서화를 단독으로 수행했습니다.
-- **AI 코딩 도구 협업:** Claude, Codex와 함께 작업했으며, 모든 커밋에 Claude co-author 라인이 기록되어 있습니다.
+- **1인 프로젝트 (`aa9800`):** 기획·구현·테스트·문서화를 1인으로 진행했으며, AI 코딩 도구(Claude, Codex)와 함께 작업했습니다.
+- **AI 도구 역할 및 커밋 기록:** 향수 DB 보완 과정에서 Codex가 21종의 공식·판매처 페이지 노트 원문을 수집했고, Claude가 실제 상품 페이지 표본을 대조했으며, 모든 커밋에 Claude co-author 라인이 기록되어 있습니다.
 
 ### 자료 출처와 라이선스
 
