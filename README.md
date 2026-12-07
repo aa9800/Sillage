@@ -6,8 +6,8 @@
 ![FastAPI + MCP](https://img.shields.io/badge/FastAPI-%2B%20MCP-009688?style=flat-square)
 ![React + Vite](https://img.shields.io/badge/React-%2B%20Vite-646CFF?style=flat-square)
 
-An educational perfume web app: pick notes, describe a scene, or upload a photo to watch the bottle liquid and background shift color together, then get commercial perfume recommendations backed by verified notes and overlap reasons.  
-향을 잘 몰라도 노트를 골라 섞거나 장면·사진을 입력하면 **병 속 액체와 배경 색이 함께 바뀌고**, 노트가 실제로 겹치는 시판 향수를 근거와 함께 추천하는 교육용 웹 서비스입니다.
+An educational perfume web app for people who know little about perfume: pick notes, describe a scene, or upload a photo (requires an OpenAI API key; not analyzed in demo mode) to watch the bottle liquid and background shift color together, then get commercial perfume recommendations backed by verified notes and overlap reasons.  
+향을 잘 몰라도 노트를 골라 섞거나 장면·사진(OpenAI API 키 필요, 체험 모드 미지원)을 입력하면 **병 속 액체와 배경 색이 함께 바뀌고**, 노트가 실제로 겹치는 시판 향수를 근거와 함께 추천하는 교육용 웹 서비스입니다.
 
 [Screenshots](#screenshots) · [English Overview](#english-overview) · [한국어 안내](#한국어-안내)
 
@@ -27,7 +27,7 @@ All captures below were taken from the running app at **1440×900 in demo mode (
 | ![Chat calling the MCP weather tool](docs/screens/04-mcp-chat.jpg) | ![Chat calling the MCP perfume lookup](docs/screens/07-mcp-perfume.jpg) |
 | **MCP weather tool.** Live Open-Meteo reading for Seoul swaps notes automatically. | **MCP perfume lookup ("Like Tam Dao").** Fills the blend from retailer-page notes in the DB, with nearest-note and family fallbacks (cardamom for coriander seed, cypress for empty heart stage). |
 | ![Selection screen with three perfumes](docs/screens/05-curation.jpg) | ![Shareable result card](docs/screens/06-card.jpg) |
-| **Curation result.** Reference perfume first, followed by 2 matching perfumes (3 cards total) with overlapping notes and source links. | **Result card.** Save as PNG, share, or copy a shareable blend URL. |
+| **Curation result (Tam Dao blend).** Reference perfume (Tam Dao) first, followed by 2 matching perfumes (3 cards total) with overlapping notes and source links. | **Result card.** Save as PNG, share, or copy a shareable blend URL. |
 
 ---
 
@@ -38,8 +38,8 @@ All captures below were taken from the running app at **1440×900 in demo mode (
 - **Scroll story:** Teaches notes, top/middle/base structure, scent families, ingredients, concentration, and how to smell, with the bottle and background color flowing along.
 - **Note blending:** Pick up to 3 notes per stage from 35 notes; colors mix in OKLab space inside a bottle rendered with Blender (Cycles).
 - **AI curation (RAG):** Retrieves candidates from 55 perfumes whose notes were extracted from product pages and cross-checked against source text. The LLM selects up to 3 strictly from those candidates (up to 2 when a reference perfume is pinned first), while overlapping notes are computed in code.
-- **Chat with MCP tools:** The LLM calls tools on [`mcp_server.py`](mcp_server.py) (`search_perfumes`, `find_perfume`, `describe_note`, `get_weather`) to adjust notes—for example, picking a scent for today's weather via Open-Meteo (if unreachable, it falls back to Seoul's monthly average and indicates that in the reply).
-- **Result card & demo mode:** Export a PNG result card, share, or copy a blend URL (works only on the same PC until deployed). Runs without an API key in demo mode with blending, rule-based recommendations, and MCP weather (with monthly-average fallback) and perfume lookups.
+- **Chat with MCP tools:** The LLM calls tools on [`mcp_server.py`](mcp_server.py) (`search_perfumes`, `find_perfume`, `describe_note`, `get_weather`) to adjust notes—for example, picking a scent for today's weather via Open-Meteo (if unreachable, it falls back to Seoul's climate normal for the current month and notes that in the reply).
+- **Result card & demo mode:** Export a PNG result card, share, or copy a blend URL (works only on the same PC until deployed). Runs without an API key in demo mode with blending, rule-based recommendations, and MCP weather (with Seoul's current-month normal fallback) and perfume lookups.
 
 ### Tech Stack
 
@@ -66,19 +66,19 @@ python -m venv .venv
 ### Role & Limitations
 
 - **Solo project:** Designed, built, tested, and documented by one person (`aa9800`), working with AI coding assistants (Claude, Codex); every commit records the Claude co-author line.
-- **Known limitations:** Some perfumes list only 2–3 representative notes on official pages; LLM note judgment is at `gpt-4o-mini` level (stage mismentions in prose are corrected in code on actual application); recommendations are reference-only based on note overlap; shareable URLs only open locally until deployed.
+- **Known limitations:** Some perfumes list only 2–3 representative notes on official pages; LLM note judgment is at `gpt-4o-mini` level (stage mismentions in prose are corrected in code on actual application); recommendations are reference-only based on note overlap, and actual scent varies by skin and environment; shareable URLs only open locally until deployed.
 
 ---
 
 ## 한국어 안내
 
-향을 잘 몰라도 노트를 골라 섞거나, 장면을 말하거나, 사진을 올리면 **병 속 액체와 배경 색이 함께 바뀌고**, 실제로 노트가 겹치는 시판 향수를 근거와 함께 추천하는 교육용 웹 서비스입니다.  
+향을 잘 몰라도 노트를 골라 섞거나, 장면을 말하거나, 사진(OpenAI API 키 필요, 체험 모드 미지원)을 올리면 **병 속 액체와 배경 색이 함께 바뀌고**, 실제로 노트가 겹치는 시판 향수를 근거와 함께 추천하는 교육용 웹 서비스입니다.  
 기획·구현·테스트·문서화를 혼자 진행한 **1인 프로젝트**이며, AI 코딩 도구(Claude, Codex)와 함께 작업했습니다. 화면 캡처는 위 [Screenshots](#screenshots)에 있습니다(OpenAI 키 없이 **체험 모드**로 촬영).
 
 ### 3분 시연 순서
 
 1. **첫 화면 스크롤:** 노트란? → 탑·미들·베이스 → 계열 → 향료 → 농도 → 시향법 순으로 배경색이 자연스럽게 이어집니다. 마지막에서 *Find your scent*를 누릅니다.
-2. **상담 화면 — 날씨 기반 추천:** 노트를 누르면 병 속으로 들어갑니다. 오른쪽 아래 **말로 찾기**에서 **"오늘 서울 날씨에 맞는 향"** 예시를 누르면 MCP 날씨 도구로 실제 기온을 확인하고 노트를 바꿉니다. 대화 아래에 `오늘 날씨 확인 · 서울 ○°C`처럼 확인한 정보가 남습니다(키가 있으면 AI가 도구를 호출하고, 체험 모드에서는 서버가 '날씨' 키워드를 보고 같은 도구를 직접 호출합니다).
+2. **상담 화면 — 날씨 기반 추천:** 노트를 누르면 병 속으로 들어갑니다. 오른쪽 아래 **말로 찾기**에서 **"오늘 서울 날씨에 맞는 향"** 예시를 누르면 MCP 날씨 도구로 기온을 확인하고 노트를 바꿉니다(날씨 API에 연결하지 못하면 서울의 해당 월 평년 기온으로 대신 고르고 `"평년값 기준"`을 안내합니다). 대화 아래에 `오늘 날씨 확인 · 서울 ○°C`처럼 확인한 정보가 남습니다(키가 있으면 AI가 도구를 호출하고, 체험 모드에서는 서버가 '날씨' 키워드를 보고 같은 도구를 직접 호출합니다).
 3. **향수 따라 만들기:** **"탐다오 같은 향으로 만들어 줘"**를 입력하면 향수 DB에서 출처 판매처 페이지 기준 노트를 찾아 블렌드를 채웁니다. 목록에 없는 노트는 가장 가까운 노트로 옮기고(예: 유자 ≈ 자몽, 고수 씨 ≈ 카다멈), 빈 단계는 같은 계열 노트로 채웁니다.
 4. **결과 보기 (*See your selection*):** 결과 화면이 커튼처럼 열리며 맨 앞에 *기준 향수*, 이어서 추천 향수 2개(총 3개)가 노트 피라미드·겹치는 노트와 함께 표시됩니다. OpenAI 키가 있으면 *AI 큐레이션*과 추천 이유가, 체험 모드에서는 규칙 기반 추천과 향수 설명이 나옵니다. 결과 화면에서도 **말로 바꾸기**로 즉시 재추천받을 수 있습니다.
 5. **저장 및 공유:** 카드의 **♡**로 저장 → **✦ 결과 카드 만들기** → 공유하기·이미지 저장·링크 복사.
@@ -96,7 +96,7 @@ python -m venv .venv
 | 저장한 향수 | 추천 카드의 **♡**로 저장한 향수는 현재 브라우저에만 보관됩니다. 상담과 AI 큐레이션이 저장된 취향을 참고하며, '이 향처럼 블렌드'로 바로 적용할 수 있습니다. |
 | 결과 카드 | 현재 병 속 액체 층과 탑·미들·베이스, 시향 추천 향수를 카드로 생성합니다. 공유하기(모바일 공유 창), 이미지 저장(`sillage_탑-미들-베이스_날짜.png`, Chrome·Edge는 저장 위치 선택 창 제공), 링크 복사를 지원합니다. 카드는 브라우저에서 그리며 서버로 전송하지 않습니다. |
 | 공유 링크 | `?top=bergamot&heart=lavender,iris&base=vetiver&bottle=oval` 형태로 블렌드와 병을 URL에 담습니다. 링크를 열면 스토리를 건너뛰고 같은 병과 블렌드로 상담 화면을 열어 추천을 다시 계산하며, 서버에는 저장하지 않습니다(기준 향수와 대화에서 얻은 추천 조건은 링크에 포함되지 않아 원래 추천과 달라질 수 있습니다). 로컬 실행 중에는 같은 PC에서만 열리고, 배포 후 다른 사람과 공유할 수 있습니다. |
-| 사진으로 향 찾기 | 사진을 올리면 장면의 색·빛·계절을 읽어 노트를 고릅니다. 사진은 서버에 저장하지 않습니다. |
+| 사진으로 향 찾기 | OpenAI API 키가 있을 때 사진을 올리면 장면의 색·빛·계절을 읽어 노트를 고릅니다(체험 모드 미지원). 사진은 서버에 저장하지 않습니다. |
 | 효과음 | 실제 녹음한 유리잔·크리스털·물소리입니다. 기본값은 꺼짐이며 오른쪽 위 *Sound* 버튼으로 켭니다. |
 
 ### 기술 스택
@@ -134,7 +134,7 @@ LLM 상담, AI 큐레이션, 사진 분석을 쓰려면 아래 중 하나를 선
   - `LLM_CHAT_URL`, `LLM_MODEL`, `LLM_API_KEY`가 모두 비어 있으면 체험 모드로 실행됩니다.
   - 일부만 채워져 있으면 상태가 `incomplete`가 되고 채팅 API는 `503`을 반환합니다.
 
-사용 모델은 `gpt-4o-mini`(Responses API)와 `text-embedding-3-small`이며, 1회 상담 비용은 1센트 미만입니다.
+사용 모델은 `gpt-4o-mini`(Responses API)와 `text-embedding-3-small`이며, API 과금은 OpenAI 요금과 호출당 토큰·이미지 사용량에 따라 달라집니다.
 
 #### 3. 온라인 데모 배포 (Render, 무료)
 
@@ -161,7 +161,7 @@ LLM 상담, AI 큐레이션, 사진 분석을 쓰려면 아래 중 하나를 선
 [mcp_server.py]  MCP 서버 — search_perfumes · find_perfume · describe_note · get_weather
        │
        ▼
-[data/perfumes.json]  검증된 향수 55종 (노트별 출처 URL)   ·   Open-Meteo 날씨 API (키 불필요)
+[data/perfumes.json]  검증된 향수 55종 (향수별 출처 URL)   ·   Open-Meteo 날씨 API (키 불필요)
 ```
 
 - **날씨 폴백:** 인터넷 차단 등으로 날씨 API에 연결하지 못하면 서울의 이달 평년 기온으로 대신 선택하고, 답변과 확인 정보에 `"평년값 기준"`을 표시합니다.
